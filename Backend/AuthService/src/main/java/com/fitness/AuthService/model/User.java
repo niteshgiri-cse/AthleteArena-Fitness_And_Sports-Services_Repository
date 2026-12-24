@@ -1,11 +1,8 @@
-package com.fitness.AuthService.model;
 
+package com.fitness.AuthService.model;
 
 import com.fitness.AuthService.model.domain.RoleType;
 import com.fitness.AuthService.model.domain.UserStatus;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -18,7 +15,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-@Document(collection = "users")
+@Document(collection = "auth_users")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -29,21 +26,12 @@ public class User implements UserDetails {
     @Id
     private String id;
 
-    @NotBlank(message = "Name is required")
-    @Size(min = 2, max = 50)
-    private String name;
-
     @Indexed(unique = true)
-    @NotBlank(message = "Username is required")
     private String username;
 
     @Indexed(unique = true)
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 6)
     private String password;
 
     @Builder.Default
@@ -58,6 +46,7 @@ public class User implements UserDetails {
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
                 .toList();
     }
+
     @Override
     public String getUsername() {
         return email;
@@ -67,9 +56,9 @@ public class User implements UserDetails {
     public boolean isAccountNonLocked() {
         return status != UserStatus.BLOCKED;
     }
+
     @Override
     public boolean isEnabled() {
         return status == UserStatus.ACTIVE;
     }
-
 }

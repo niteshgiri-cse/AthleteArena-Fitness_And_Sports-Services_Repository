@@ -1,3 +1,22 @@
+server:
+  port: 8888
+
 spring:
   application:
-    name: configserver
+    name:  config-server
+
+  profiles:
+    active: native
+
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.cloud.loadbalancer: DEBUG
+    org.springframework.web: DEBUG
+    reactor.netty: DEBUG

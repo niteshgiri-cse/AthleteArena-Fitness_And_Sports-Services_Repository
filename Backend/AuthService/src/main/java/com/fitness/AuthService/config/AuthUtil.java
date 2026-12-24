@@ -16,9 +16,11 @@ import java.util.Date;
 @Component
 public class AuthUtil {
 
-    @Value("${jwt.secretKey}")
-    private String secretKey;
+     private final String secretKey;
 
+    public AuthUtil(@Value("${jwt.secretKey}") String secretKey) {
+        this.secretKey = secretKey;
+    }
     private SecretKey getSecretkey(){
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }

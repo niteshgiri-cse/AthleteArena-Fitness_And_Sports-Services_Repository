@@ -49,7 +49,6 @@ public class AuthServiceImpl implements AuthService {
                 UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
         User user = new User();
-        user.setName(dto.getName().trim());
         user.setUsername(username);
         user.setEmail(email);
         user.setStatus(UserStatus.ACTIVE);

@@ -1,6 +1,7 @@
 package com.fitness.EventService.impl;
 
 import com.fitness.EventService.dto.response.BookingResponseDto;
+import com.fitness.EventService.dto.response.EventBookingDetails;
 import com.fitness.EventService.model.Event;
 import com.fitness.EventService.model.EventBooking;
 import com.fitness.EventService.model.type.BookingStatus;
@@ -141,5 +142,50 @@ public class EventBookingServiceImpl implements EventBookingService {
                 .amount(booking.getAmount())
                 .createdAt(booking.getCreatedAt())
                 .build();
+    }
+    @Override
+    public EventBookingDetails getBookingForPayment(String bookingId) {
+
+        EventBooking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Booking not found"));
+
+        return EventBookingDetails.builder()
+                .bookingId(booking.getId())
+                .eventId(booking.getEventId())
+                .userId(booking.getUserId())
+                .amount(booking.getAmount())
+                .status(booking.getStatus().name())
+                .build();
+    }
+
+    @Override
+    public void confirmPayment(
+            String bookingId,
+            String userId,
+            String paymentId,
+            String razorpayPaymentId) {
+
+        EventBooking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Booking not found"));
+
+        if (!booking.getUserId().equals(userId)) {
+            throw new IllegalArgumentException("Booking user mismatch");
+        }
+
+        if (booking.getStatus() == BookingStatus.CONFIRMED) {
+            return;
+        }
+
+        if (booking.getStatus() != BookingStatus.PENDING_PAYMENT) {
+            throw new IllegalStateException("Booking is not pending payment");
+        }
+
+        booking.setPaymentId(paymentId);
+        booking.setRazorpayPaymentId(razorpayPaymentId);
+        booking.setStatus(BookingStatus.CONFIRMED);
+
+        bookingRepository.save(booking);
     }
 }

@@ -32,7 +32,8 @@ public class EventBooking {
     private String userId;
 
     private BookingStatus status;
-
+    private String paymentId;
+    private String razorpayPaymentId;
     private BigDecimal amount;
 
     @CreatedDate

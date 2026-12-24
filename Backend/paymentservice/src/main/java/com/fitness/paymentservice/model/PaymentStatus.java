@@ -1,4 +1,10 @@
 package com.fitness.paymentservice.model;
 
-public class PaymentStatus {
+public enum PaymentStatus {
+
+    CREATED,
+    PENDING,
+    SUCCESS,
+    FAILED,
+    REFUNDED
 }

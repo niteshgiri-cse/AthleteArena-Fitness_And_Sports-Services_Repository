@@ -1,6 +1,7 @@
 package com.fitness.EventService.service;
 
 import com.fitness.EventService.dto.request.EventRequestDto;
+import com.fitness.EventService.dto.response.EventBookingDetails;
 import com.fitness.EventService.dto.response.EventResponseDto;
 import com.fitness.EventService.model.type.EventStatus;
 
@@ -30,4 +31,12 @@ public interface EventService {
     );
 
     void deleteEvent(String eventId);
+    EventBookingDetails getBookingForPayment(String bookingId);
+
+    void confirmPayment(
+            String bookingId,
+            String userId,
+            String paymentId,
+            String razorpayPaymentId
+    );
 }

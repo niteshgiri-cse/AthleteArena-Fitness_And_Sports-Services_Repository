@@ -534,4 +534,18 @@ public class MediaServiceImpl implements MediaService {
                 .updatedAt(post.getUpdatedAt())
                 .build();
     }
+    @Override
+    public boolean isMediaOwnedByUser(
+            String mediaId,
+            String userId) {
+
+        if (mediaId == null || mediaId.isBlank()
+                || userId == null || userId.isBlank()) {
+            return false;
+        }
+
+        return mediaRepository.findById(mediaId)
+                .map(media -> userId.equals(media.getUserId()))
+                .orElse(false);
+    }
 }

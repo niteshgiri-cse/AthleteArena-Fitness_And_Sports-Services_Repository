@@ -4,6 +4,7 @@ import com.fitness.MediaService.dto.request.MediaRequestDto;
 import com.fitness.MediaService.dto.response.MediaResponseDto;
 import com.fitness.MediaService.service.MediaService;
 import lombok.RequiredArgsConstructor;
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

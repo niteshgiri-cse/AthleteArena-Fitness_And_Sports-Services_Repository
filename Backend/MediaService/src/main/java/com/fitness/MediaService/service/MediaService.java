@@ -16,4 +16,5 @@ public interface MediaService {
     Page<MediaResponseDto> getFeed(int page, int size);
 
     Page<MediaResponseDto> getUserPosts(String userId, int page, int size);
+    boolean isMediaOwnedByUser(String mediaId, String userId);
 }

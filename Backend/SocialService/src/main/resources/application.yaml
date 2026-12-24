@@ -1,3 +1,6 @@
 spring:
   application:
-    name: SocialService
+    name: social-service
+
+  config:
+    import: "configserver:http://localhost:8888"

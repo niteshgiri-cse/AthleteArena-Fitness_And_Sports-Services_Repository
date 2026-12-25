@@ -45,4 +45,8 @@ public class UserController {
                 userService.getUserProfileById(userId)
         );
     }
+    @GetMapping("/{userId}/validate")
+    public ResponseEntity<Boolean> validateUser(@PathVariable("userId") String userId) {
+        return ResponseEntity.ok(userService.existByUserId(userId));
+    }
 }

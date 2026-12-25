@@ -1,13 +1,13 @@
-package com.fitness.AiService;
+package com.fitness.aiservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class AiServiceApplication {
+public class AiserviceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(AiServiceApplication.class, args);
+		SpringApplication.run(AiserviceApplication.class, args);
 	}
 
 }

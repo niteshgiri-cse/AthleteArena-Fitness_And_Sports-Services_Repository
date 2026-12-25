@@ -1,0 +1,44 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/ai_fitness_ai_service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    topic:
+      name: activity-events
+
+    consumer:
+      group-id: activity-processor-group
+      auto-offset-reset: earliest
+
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.fitness.aiservice.model.Activity
+        spring.json.trusted.packages: com.fitness.aiservice.model
+
+logging:
+  level:
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: INFO
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+server:
+  port: 8088
+
+gemini:
+  api:
+    url: ${GEMINI_URL:https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent}
+    key: ${GEMINI_KEY}
+

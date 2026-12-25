@@ -24,4 +24,6 @@ public interface UserService {
     UserProfileResponseDto getUserProfileById(
             String userId
     );
+
+     boolean existByUserId(String userId);
 }

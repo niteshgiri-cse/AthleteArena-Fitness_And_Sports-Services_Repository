@@ -148,6 +148,11 @@ public class UserServiceImpl implements UserService {
         return mapToDto(profile);
     }
 
+    @Override
+    public boolean existByUserId(String userId) {
+        return userProfileRepository.existsById(userId);
+    }
+
     // Find profile or throw exception
     private UserProfile getProfileOrThrow(String userId) {
 

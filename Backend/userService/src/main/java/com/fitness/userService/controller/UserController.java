@@ -1,12 +1,13 @@
 package com.fitness.userService.controller;
 
+import com.fitness.userService.dto.request.CreateUserProfileRequest;
 import com.fitness.userService.dto.request.UserProfileRequestDto;
 import com.fitness.userService.dto.response.UserProfileResponseDto;
 import com.fitness.userService.service.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,7 +37,6 @@ public class UserController {
         );
     }
 
-    // Get another user's public profile
     @GetMapping("/profile/{userId}")
     public ResponseEntity<UserProfileResponseDto> getUserProfileById(
             @PathVariable String userId) {
@@ -48,5 +48,12 @@ public class UserController {
     @GetMapping("/{userId}/validate")
     public ResponseEntity<Boolean> validateUser(@PathVariable("userId") String userId) {
         return ResponseEntity.ok(userService.existByUserId(userId));
+    }
+    @PostMapping("/service/profile")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserProfileResponseDto createProfile(
+            @Valid @RequestBody CreateUserProfileRequest request) {
+
+        return userService.createProfile(request);
     }
 }

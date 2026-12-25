@@ -1,21 +1,83 @@
+
 spring:
+  application:
+    name: api-gateway
+
   cloud:
     gateway:
       server:
         webflux:
           routes:
 
-            # Auth service
+            # Auth Service
             - id: auth-service
               uri: lb://AUTH-SERVICE
               predicates:
                 - Path=/auth/**
 
+            # Activity Service
+            - id: activity-service
+              uri: lb://ACTIVITYSERVICE
+              predicates:
+                - Path=/api/activities/**
+
+            # AI Service
+            - id: ai-service
+              uri: lb://AISERVICE
+              predicates:
+                - Path=/api/recommendations/**
+
+            # Event Service
+            - id: event-service
+              uri: lb://EVENT-SERVICE
+              predicates:
+                - Path=/api/v1/events/**
+
+            # Event News
+            - id: event-news-service
+              uri: lb://EVENT-SERVICE
+              predicates:
+                - Path=/api/v1/news/**
+
+            # Media Service
+            - id: media-service
+              uri: lb://MEDIA-SERVICE
+              predicates:
+                - Path=/api/media/**
+
+            # Payment Service
+            - id: payment-service
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/api/v1/payments/**
+
+            # Social Posts
+            - id: social-post-service
+              uri: lb://SOCIAL-SERVICE
+              predicates:
+                - Path=/api/v1/posts/**
+
+            # Social Comments
+            - id: social-comment-service
+              uri: lb://SOCIAL-SERVICE
+              predicates:
+                - Path=/api/v1/comments/**
+
+            # User Service
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/users/**
 
 eureka:
+  instance:
+    prefer-ip-address: true
+
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
 
 server:
   port: 8080

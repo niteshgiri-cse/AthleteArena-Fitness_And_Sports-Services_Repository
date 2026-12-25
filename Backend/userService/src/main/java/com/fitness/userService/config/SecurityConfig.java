@@ -32,7 +32,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/internal/profiles").permitAll()
+                        .requestMatchers("/api/users/service/profile").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

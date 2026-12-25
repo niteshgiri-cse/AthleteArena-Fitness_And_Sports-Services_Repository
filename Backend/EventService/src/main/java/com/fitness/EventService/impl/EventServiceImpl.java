@@ -1,6 +1,7 @@
 package com.fitness.EventService.impl;
 
 import com.fitness.EventService.dto.request.EventRequestDto;
+import com.fitness.EventService.dto.response.EventBookingDetails;
 import com.fitness.EventService.dto.response.EventResponseDto;
 
 import com.fitness.EventService.exception.EventNotFoundException;
@@ -9,8 +10,10 @@ import com.fitness.EventService.exception.InvalidEventStateException;
 import com.fitness.EventService.mapper.EventMapper;
 
 import com.fitness.EventService.model.Event;
+import com.fitness.EventService.model.EventBooking;
+import com.fitness.EventService.model.type.BookingStatus;
 import com.fitness.EventService.model.type.EventStatus;
-
+import com.fitness.EventService.repository.EventBookingRepository;
 import com.fitness.EventService.repository.EventRepository;
 
 import com.fitness.EventService.service.CloudinaryImageService;
@@ -44,6 +47,7 @@ public class EventServiceImpl implements EventService {
             );
 
     private final EventRepository eventRepository;
+    private final EventBookingRepository eventBookingRepository;
 
     private final CloudinaryImageService cloudinaryImageService;
 
@@ -236,6 +240,105 @@ public class EventServiceImpl implements EventService {
 
         cleanupImage(event.getImagePublicId());
     }
+
+
+    @Override
+    public EventBookingDetails getBookingForPayment(String bookingId) {
+
+        EventBooking booking = eventBookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Booking not found: " + bookingId
+                        )
+                );
+
+        // Only pending bookings can proceed to payment
+        if (booking.getStatus() != BookingStatus.PENDING_PAYMENT) {
+            throw new InvalidEventStateException(
+                    "Booking is not eligible for payment. Current status: "
+                            + booking.getStatus()
+            );
+        }
+
+        return EventBookingDetails.builder()
+                .bookingId(booking.getId())
+                .eventId(booking.getEventId())
+                .userId(booking.getUserId())
+                .amount(booking.getAmount())
+                .status(booking.getStatus().name())
+                .build();
+    }
+
+
+    @Override
+    public void confirmPayment(
+            String bookingId,
+            String userId,
+            String paymentId,
+            String razorpayPaymentId
+    ) {
+
+        EventBooking booking = eventBookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Booking not found: " + bookingId
+                        )
+                );
+
+        // Validate booking ownership
+        if (!booking.getUserId().equals(userId)) {
+            throw new InvalidEventStateException(
+                    "Booking does not belong to this user"
+            );
+        }
+
+        // Validate payment identifiers
+        if (paymentId == null || paymentId.isBlank()
+                || razorpayPaymentId == null || razorpayPaymentId.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Payment IDs cannot be empty"
+            );
+        }
+
+        // Idempotency: same successful callback should not update twice
+        if (booking.getStatus() == BookingStatus.CONFIRMED) {
+
+            if (paymentId.equals(booking.getPaymentId())
+                    && razorpayPaymentId.equals(
+                    booking.getRazorpayPaymentId())) {
+                return;
+            }
+
+            throw new InvalidEventStateException(
+                    "Booking is already confirmed with another payment"
+            );
+        }
+
+        // Only pending payment bookings can be confirmed
+        if (booking.getStatus() != BookingStatus.PENDING_PAYMENT) {
+            throw new InvalidEventStateException(
+                    "Cannot confirm booking with status: "
+                            + booking.getStatus()
+            );
+        }
+
+        // Save payment details
+        booking.setPaymentId(paymentId);
+        booking.setRazorpayPaymentId(razorpayPaymentId);
+
+        // Update booking status
+        booking.setStatus(BookingStatus.CONFIRMED);
+
+        eventBookingRepository.save(booking);
+
+        log.info(
+                "Booking confirmed successfully. BookingId: {}, PaymentId: {}",
+                bookingId,
+                paymentId
+        );
+    }
+
 
     private Event findEvent(String eventId) {
 

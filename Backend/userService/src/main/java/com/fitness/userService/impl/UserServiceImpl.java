@@ -4,17 +4,20 @@ package com.fitness.userService.impl;
 import com.fitness.userService.dto.request.CreateUserProfileRequest;
 import com.fitness.userService.dto.request.UserProfileRequestDto;
 import com.fitness.userService.dto.response.UserProfileResponseDto;
+import com.fitness.userService.exception.UserProfileAlreadyExistsException;
 import com.fitness.userService.model.UserProfile;
 import com.fitness.userService.repository.UserProfileRepository;
 import com.fitness.userService.service.UserService;
 
 import lombok.RequiredArgsConstructor;
-
+import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Instant;
@@ -23,10 +26,11 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserProfileRepository userProfileRepository;
-
+    private final ModelMapper modelMapper;
     // Get authenticated user ID from JWT
     private String getCurrentUserId() {
 
@@ -102,35 +106,63 @@ public class UserServiceImpl implements UserService {
         return mapToDto(updated);
     }
 
-    // 3. Create profile after registration
-    // Only trusted AuthService should call this operation.
+
     @Override
-    public void createProfile(CreateUserProfileRequest request) {
+    @Transactional
+    public UserProfileResponseDto createProfile(
+            CreateUserProfileRequest request) {
 
-        Objects.requireNonNull(request, "Request cannot be null");
+        Objects.requireNonNull(
+                request,
+                "Request cannot be null"
+        );
 
-        if (!StringUtils.hasText(request.getUserId())) {
-            throw new IllegalArgumentException(
-                    "User ID is required"
+        // 1. Extract authenticated user ID
+        String userId = getCurrentUserId();
+
+        // 2. Validate request user ID
+        if (!userId.equals(request.getUserId())) {
+            throw new AccessDeniedException(
+                    "User ID does not match authenticated user"
             );
         }
 
-        // Prevent duplicate profiles
-        if (userProfileRepository.existsByUserId(
-                request.getUserId())) {
-            return;
+        // 3. Check existing profile
+        if (userProfileRepository.existsByUserId(userId)) {
+            throw new UserProfileAlreadyExistsException(
+                    "User profile already exists"
+            );
         }
 
+        // 4. Build profile
         UserProfile profile = UserProfile.builder()
-                .userId(request.getUserId())
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
+                .userId(userId)
+                .firstName(request.getFirstName().trim())
+                .lastName(
+                        request.getLastName() == null
+                                ? null
+                                : request.getLastName().trim()
+                )
                 .tags(new HashSet<>())
                 .createdAt(Instant.now())
                 .build();
 
-        userProfileRepository.save(profile);
+        // 5. Save profile
+        UserProfile savedProfile =
+                userProfileRepository.save(profile);
+
+        log.info(
+                "User profile created successfully. userId={}",
+                userId
+        );
+
+        // 6. Return response
+        return modelMapper.map(
+                savedProfile,
+                UserProfileResponseDto.class
+        );
     }
+
 
     // 4. Get another user's public profile
     @Override
@@ -150,7 +182,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean existByUserId(String userId) {
-        return userProfileRepository.existsById(userId);
+        return userProfileRepository.existsByUserId(userId);
     }
 
     // Find profile or throw exception

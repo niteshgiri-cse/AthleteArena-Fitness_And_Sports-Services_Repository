@@ -16,7 +16,7 @@ public interface UserService {
     );
 
     // Create profile after user registration
-    void createProfile(
+    UserProfileResponseDto createProfile(
             CreateUserProfileRequest request
     );
 

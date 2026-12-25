@@ -17,6 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
 @Component
@@ -33,54 +34,65 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        try {
-            String authHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
-            if (authHeader == null ||
-                    !authHeader.startsWith("Bearer ")) {
-                filterChain.doFilter(request, response);
-                return;
+        // No token: let Spring Security handle authorization
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        try {
+            String token = authHeader.substring(7).trim();
+
+            if (token.isBlank()) {
+                throw new IllegalArgumentException("JWT token is empty");
             }
 
-            String token = authHeader.substring(7);
-
+            // Verify signature and extract claims
             Claims claims = authUtil.getAllClaims(token);
 
             String userId = claims.get("userId", String.class);
 
             if (userId == null || userId.isBlank()) {
-                throw new RuntimeException("User ID missing in token");
+                throw new IllegalArgumentException(
+                        "User ID missing in JWT"
+                );
             }
 
-            if (SecurityContextHolder.getContext()
-                    .getAuthentication() == null) {
+            // Extract roles
+            List<String> roles = claims.get("roles", List.class);
 
-                List<String> roles =
-                        claims.get("roles", List.class);
+            List<SimpleGrantedAuthority> authorities =
+                    roles == null
+                            ? Collections.emptyList()
+                            : roles.stream()
+                            .filter(role -> role != null && !role.isBlank())
+                            .map(SimpleGrantedAuthority::new)
+                            .toList();
 
-                List<SimpleGrantedAuthority> authorities =
-                        roles == null ? List.of() :
-                                roles.stream()
-                                        .map(SimpleGrantedAuthority::new)
-                                        .toList();
+            // Set authenticated user
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            userId,
+                            null,
+                            authorities
+                    );
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                userId,
-                                null,
-                                authorities
-                        );
-
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
-            }
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
 
             filterChain.doFilter(request, response);
 
         } catch (Exception e) {
+
             SecurityContextHolder.clearContext();
+
             handlerExceptionResolver.resolveException(
-                    request, response, null, e
+                    request,
+                    response,
+                    null,
+                    e
             );
         }
     }

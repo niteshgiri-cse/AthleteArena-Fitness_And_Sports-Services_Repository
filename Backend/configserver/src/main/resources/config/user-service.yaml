@@ -1,12 +1,10 @@
 spring:
-  application:
-    name: USER-SERVICE
   data:
     mongodb:
-      uri: mongodb://localhost:27017/fitness_user_service
+      uri: mongodb://localhost:27017/user_service
 
 jwt:
-  secretKey: ${JWT_SECRET_KEY}
+  secretKey: ${JWT_SECRET}
 
 internal:
   api:
@@ -23,3 +21,7 @@ eureka:
     fetch-registry: true
   instance:
     prefer-ip-address: true
+# default security password remove
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration

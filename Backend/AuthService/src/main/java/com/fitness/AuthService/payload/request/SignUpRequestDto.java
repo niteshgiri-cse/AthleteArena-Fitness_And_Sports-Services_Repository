@@ -13,8 +13,9 @@ import lombok.NoArgsConstructor;
 public class SignUpRequestDto {
 
     @NotBlank
-    private String name;
+    private String firstName;
 
+    private String lastName;
     @Email
     @NotBlank
     private String email;
